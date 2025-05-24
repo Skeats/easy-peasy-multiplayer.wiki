@@ -1,1 +1,1 @@
-There are two primary Autoload scripts in this plugin: [`SteamInfo`](https://github.com/Skeats/easy-peasy-multiplayer/wiki/SteamInfo) and `Network`. The properties and functions of each are documented in the next couple of pages.
+There are two primary Autoload scripts in this plugin: [`SteamInfo`](https://github.com/Skeats/easy-peasy-multiplayer/wiki/SteamInfo) and [`Network`](https://github.com/Skeats/easy-peasy-multiplayer/wiki/Autoloads:-Network). The properties and functions of each are documented in the next couple of pages.
