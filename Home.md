@@ -1,0 +1,2 @@
+# Welcome to the Easy Peasy Multiplayer wiki!
+Here, you can find documentation for everything included in this addon. If you need help getting started with this plugin, check out our [Getting Started] page, or create an issue.
