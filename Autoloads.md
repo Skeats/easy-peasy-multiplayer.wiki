@@ -1,0 +1,1 @@
+There are two primary Autoload scripts in this plugin: `SteamInfo` and `Network`. The properties and functions of each are documented in the next couple of pages.
