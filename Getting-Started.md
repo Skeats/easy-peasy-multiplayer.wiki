@@ -37,7 +37,7 @@ I am also clearing all of the children of the Steam lobby list to make sure that
 
 ## General Functions
 
-Before we continue talking about the Enet section, I just want to talk about a couple callback functions that are used in multiple places, because the code for each of them is generic enough that it can be used more than once. <br><br>
+Before we continue talking about the Enet section, I just want to talk about a couple callback functions that are used in multiple places, because the code for each of them is generic enough that it can be used more than once. <br>
 
 Firstly there is the callback function for when a "host" button is pressed. The only actual networking-related code you have to call here is `Network.become_host()` as behind the scenes it will call a different function for each network type.
 
@@ -48,7 +48,7 @@ func _on_host_pressed() -> void:
 	enet_connect_tab.visible = false
 	lobby_tab.visible = true
 ```
-I am also just disabling all of the connection tabs and enabling the lobby info tab, but if you have a main menu and a game scene this is where you would change the active scene to your game scene.<br><br>
+I am also just disabling all of the connection tabs and enabling the lobby info tab, but if you have a main menu and a game scene this is where you would change the active scene to your game scene.<br>
 
 The other callback function that is used in multiple places is the function to return to the network connection screen. This is used in the Enet screen, the Steam screen, AND the lobby info screen. This is possible because you can just add a check to see if `Network.active_network` exists, because if it does then that means the client is currently connected to a server, and we can disconnect them.
 ```gd
@@ -85,7 +85,7 @@ If you were wondering what these tabs look like:
 ![image](https://github.com/user-attachments/assets/82746b3d-910a-4932-98f1-f73a601776ea)
 ![image](https://github.com/user-attachments/assets/b63b2e0e-5a00-414b-95c7-a72febf6eaea)
 
-(These tabs are not made to look pretty :P)<br><br>
+(These tabs are not made to look pretty :P)<br>
 
 ### Code
 
@@ -111,7 +111,7 @@ All you need to do to connect to a server is set the `Network.ip_address` to the
 
 ## Connecting via Steam
 
-Connecting via Steam is probably the hardest part of this whole process, which isn't really saying much lol.<br><br>
+Connecting via Steam is probably the hardest part of this whole process, which isn't really saying much lol.<br>
 
 ### UI
 
@@ -128,9 +128,9 @@ If you recall from the Enet section, we called `Network.list_lobbies` at the end
 ```gd
 Network.lobbies_fetched.connect(create_steam_lobby_list) # Put the name of your function here if you are writing this yourself
 ```
-Just put that in the _ready function of your network ui script and you'll be ready to actually list out the lobbies.<br><br>
+Just put that in the _ready function of your network ui script and you'll be ready to actually list out the lobbies.<br>
 
-The signal we just attached gives us an array containing the lobbies that the Network returned. We can't access the data we want quite like you would expect, which I imagine is a limitation of the GodotSteam plugin, but the workaround is still fairly easy.<br><br>
+The signal we just attached gives us an array containing the lobbies that the Network returned. We can't access the data we want quite like you would expect, which I imagine is a limitation of the GodotSteam plugin, but the workaround is still fairly easy.<br>
 
 To access the name of a lobby, we need to call the function `Steam.getLobbyData`, passing in the lobby object from the array we obtained, and a string "name" (This can also be used to access any of the data that is defined in Network.steam_lobby_info`).
 ```gd
@@ -174,7 +174,7 @@ func create_steam_lobby_list(lobbies: Array) -> void:
 		steam_lobby_list.add_child(button)
 ```
 
-Once you have done all that, all of the logic for choosing a network and connecting to a lobby is complete!<br><br>
+Once you have done all that, all of the logic for choosing a network and connecting to a lobby is complete!<br>
 
 > **NOTE:** A tip for testing multiplayer in Godot is going to `Debug > Customize run instances`, enabling `Enable Multiple Instances` and typing the number of instances you want to create. This will allow you to test connecting clients together using Enet.<br> 
 > Unfortunately, due to how Steam works, you can't test Steam networking on the same device, but the functionality is identical across both of them, so generally if it works for Enet, it will probably work for Steam too.
