@@ -1,4 +1,3 @@
-### SteamInfo
 Steaminfo is not necessarily network-related, it primarily just initializes Steam. The notable properties that it contains are:
 - `is_on_steam_deck`: Whether the client is on a steam deck
 - `is_online`: Whether the client is online on Steam
