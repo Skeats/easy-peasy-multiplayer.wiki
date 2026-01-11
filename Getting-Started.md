@@ -12,71 +12,69 @@ This section is where you will choose whether or not you want to use Enet or Ste
 
 ### Code
 
-The Enet button simply sets the `active_network_type` to Enet, disables the network section, and enables the Enet section.
+The Enet button simply sets the network type to Enet using `Network.set_network_type`, disables the network section, and enables the Enet section.
 
 ```gd
 func _on_enet_pressed() -> void:
-	Network.active_network_type = Network.MultiplayerNetworkType.ENET
+	Network.set_network_type(NetworkEnet)
 	network_tab.visible = false
 	enet_connect_tab.visible = true
 ```
 
-The steam button is slightly more complicated, since we need to look for Steam lobbies as well. Before the call to `Network.list_lobbies`, you can add specific [functions](https://godotsteam.com/tutorials/lobbies/#get-lobby-lists) provided by the GodotSteam API that allows you to filter the contents of your lobby search. By default, the plugin only has one filter applied which limits the search to lobbies that have a name that's the same as in `Network.steam_lobby_info`, and it only happens when your appID is set to 480 (spacewar) to filter out lobbies that don't apply to your game, since there are LOTS of people using 480 for development or... other purposes, and you don't want to see the hundreds of lobbies that aren't related to your game.
+The steam button is slightly more complicated, since we need to look for Steam lobbies as well. Before the call to `Network.active_network.list_lobbies`, you can add specific [functions](https://godotsteam.com/tutorials/lobbies/#get-lobby-lists) provided by the GodotSteam API that allows you to filter the contents of your lobby search.
+> [!NOTE]
+> By default, the plugin only has one filter applied which limits the search to lobbies that have a name that's the same as in `NetworkSteam.lobby_info`. This filter is only applied when your appID is set to 480 (spacewar) to filter out lobbies that don't apply to your game, since there are a lot of people using 480 for development or... other purposes, and you don't want to see the hundreds of lobbies that aren't related to your game. It is recommended that you change the `name` property in `NetworkSteam.lobby_info` to make sure you only get entries relating to YOUR game.
 
 ```gd
 func _on_steam_pressed() -> void:
-	Network.active_network_type = Network.MultiplayerNetworkType.STEAM
+	Network.set_network_type(NetworkSteam)
 	network_tab.visible = false
 	steam_lobby_browser.visible = true
 	for child in steam_lobby_list.get_children():
 		child.queue_free()
-	Network.list_lobbies()
+	Network.active_network.list_lobbies()
 ```
 
-I am also clearing all of the children of the Steam lobby list to make sure that any lobbies from previous browsing don't end up here. This will make more sense in the Steam section.
+I am also clearing all of the children of the Steam lobby list to make sure that any lobbies from previous browsing don't end up here. This will make more sense in the Steam section, so for now you can just comment the last 3 lines out to avoid the editor giving you any errors.
 
 ## General Functions
 
 Before we continue talking about the Enet section, I just want to talk about a couple callback functions that are used in multiple places, because the code for each of them is generic enough that it can be used more than once. <br>
 
-Firstly there is the callback function for when a "host" button is pressed. The only actual networking-related code you have to call here is `Network.become_host()` as behind the scenes it will call a different function for each network type.
+Firstly there is the callback function for when a "host" button is pressed. The only actual networking-related code you have to call here is `Network.active_network.become_host()` as behind the scenes it will call a different function for each network type. Keep in mind if you want to specify a custom port for Enet, or a different LobbyType for Steam, then you will need different functions for each implementation.
 
 ```gd
 func _on_host_pressed() -> void:
-	Network.become_host()
+	Network.active_network.become_host()
 	steam_lobby_browser.visible = false
 	enet_connect_tab.visible = false
 	lobby_tab.visible = true
 ```
-I am also just disabling all of the connection tabs and enabling the lobby info tab, but if you have a main menu and a game scene this is where you would change the active scene to your game scene.<br>
+I am also just disabling all of the connection tabs and enabling the lobby info tab for this project, but if you have a main menu and a game scene this is where you would change the active scene to your game scene.<br>
 
-The other callback function that is used in multiple places is the function to return to the network connection screen. This is used in the Enet screen, the Steam screen, AND the lobby info screen. This is possible because you can just add a check to see if `Network.active_network` exists, because if it does then that means the client is currently connected to a server, and we can disconnect them.
+The other callback function that is used in multiple places is the function to return to the network connection screen. For this project, this is used in the Enet screen, the Steam screen, AND the lobby info screen. Again, the only networking-related code is `Network.disconnect_from_server(NetworkDisabled)`, the rest of it should be whatever code you need to go back to your lobby screen.
 ```gd
 func _on_back_to_main_pressed() -> void:
+	Network.disconnect_from_server()
+
 	# Set the main network tab as the only visible tab
 	network_tab.visible = true
 	enet_connect_tab.visible = false
 	steam_lobby_browser.visible = false
 	lobby_tab.visible = false
-
-	if Network.active_network:
-		Network.disconnect_from_server()
-	elif Network.active_network_type != Network.MultiplayerNetworkType.DISABLED:
-		Network.active_network_type = Network.MultiplayerNetworkType.DISABLED
 ```
-I also added an exclusive check for if the `active_network_type` is set to `DSIABLED`, because when we are in a connection screen we may not actually have created an instance of the network we are using. Technically we could also call `Network.disconnect_from_server()` if `Network.active_network_type` is set to DISABLED as well, but it would be slightly more performant to just set the variable ourselves, since `disconnect_from_server` also does other things that are required when you are actually in a server.
 
 ## Connecting via Enet
 
 ### UI
 
 For Enet connections, you only need 4 nodes:
-- A LineEdit for entering an IP address
+- A LineEdit for entering an IP address/port
 - A join button
 - A Host button
 - A Back button
 
-Although you may also add more things, like a LineEdit for inputting a custom display name, or using custom ports (although the variable for the port is a constant, so you would have to change that).
+Although you may also add more things, like a LineEdit for inputting a custom display name, or changing the lobby size (default: 4).
 
 ![image](https://github.com/user-attachments/assets/31fb028f-b51f-49f7-98b2-e93b420b6803)
 
@@ -85,7 +83,7 @@ If you were wondering what these tabs look like:
 ![image](https://github.com/user-attachments/assets/82746b3d-910a-4932-98f1-f73a601776ea)
 ![image](https://github.com/user-attachments/assets/b63b2e0e-5a00-414b-95c7-a72febf6eaea)
 
-(These tabs are not made to look pretty :P)<br>
+(They aren't exactly made to look pretty :P)<br>
 
 ### Code
 
@@ -95,11 +93,10 @@ As far as callback functions for Enet, we have already handled the back and host
 ## IP LineEdit
 func _on_ip_text_submitted(new_text: String) -> void:
 	if new_text:
-		Network.ip_address = new_text
+		Network.active_network.join_as_client(new_text)
 	else:
-		Network.ip_address = "localhost"
+		Network.active_network.join_as_client()
 
-	Network.join_as_client()
 	enet_connect_tab.visible = false
 	lobby_tab.visible = true
 
@@ -107,11 +104,11 @@ func _on_ip_text_submitted(new_text: String) -> void:
 func _on_join_enet_pressed() -> void:
 	_on_ip_text_submitted(ip.text)
 ```
-All you need to do to connect to a server is set the `Network.ip_address` to the IP that you are connecting to, and then call `Network.join_as_client`, again optionally changing the scene to your main game scene if you have one.
+All you need to do to connect to a server is call `Network.active_network.join_as_client` with the ip address you want to connect to passed as an argument, again optionally changing the scene to your main game scene if you have one.
 
 ## Connecting via Steam
 
-Connecting via Steam is probably the hardest part of this whole process, which isn't really saying much lol.<br>
+Connecting via Steam is probably the hardest part of this whole process, which isn't really saying much.<br>
 
 ### UI
 
@@ -124,7 +121,7 @@ I included a Label underneath SteamLobbyList as an example for the formatting of
 
 ### Code
 
-If you recall from the Enet section, we called `Network.list_lobbies` at the end of our Steam button's callback function. In order to access the lobbies that were found from that, we need to connect a function to the `Network.lobbies_fetched` signal, like this:
+If you recall from the Network Selection section, we called `Network.active_network.list_lobbies` at the end of our Steam button's callback function. In order to access the lobbies that were found from that, we need to connect a function to the `Network.lobbies_fetched` signal, like this:
 ```gd
 Network.lobbies_fetched.connect(create_steam_lobby_list) # Put the name of your function here if you are writing this yourself
 ```
@@ -132,7 +129,7 @@ Just put that in the _ready function of your network ui script and you'll be rea
 
 The signal we just attached gives us an array containing the lobbies that the Network returned. We can't access the data we want quite like you would expect, which I imagine is a limitation of the GodotSteam plugin, but the workaround is still fairly easy.<br>
 
-To access the name of a lobby, we need to call the function `Steam.getLobbyData`, passing in the lobby object from the array we obtained, and a string "name" (This can also be used to access any of the data that is defined in Network.steam_lobby_info`).
+To access the name of a lobby, we need to call the function `Steam.getLobbyData`, passing in the lobby object from the array we obtained, and a string "name" (This can also be used to access other properties about a Steam lobby, which are set through `NetworkSteam.lobby_data`).
 ```gd
 var lobby_name: String = Steam.getLobbyData(lobby, "name") # lobby is the lobby_id of the lobby we are creating this button for
 ```
@@ -151,12 +148,11 @@ button.text = "Lobby Name: %s | Players: %s/4" % [lobby_name, lobby_num_members]
 And finally, we just need to connect the `pressed` signal on the button so that it will actually connect the client when it's pressed.
 ```gd
 button.pressed.connect(func():
-                        # I just used a lambda function for the Callable because i'm lazy and it was only two lines of code.
-			Network.steam_lobby_id = lobby
-			Network.join_as_client()
+                        # I just used a lambda function for the Callable because i'm lazy and it was only one line of code.
+			Network.active_network.join_as_client(lobby)
 		)
 ```
-The connection method is almost identical to Enet, only using the `Network.steam_lobby_id` instead of `ip_address`. Again, here is where you would add code to switch to your main game scene if you have different menu and game scenes.
+The connection method is almost identical to Enet, only using the lobby id we got from our array instead of an ip address. Again, here is where you would add code to switch to your main game scene if you have different menu and game scenes.
 
 ```gd
 # This is the full function for creating the steam lobby items
@@ -168,8 +164,7 @@ func create_steam_lobby_list(lobbies: Array) -> void:
 		var button := Button.new()
 		button.text = "Lobby Name: %s | Players: %s/4" % [lobby_name, lobby_num_members]
 		button.pressed.connect(func():
-			Network.steam_lobby_id = lobby
-			Network.join_as_client()
+			Network.active_network.join_as_client(lobby)
 		)
 		steam_lobby_list.add_child(button)
 ```
@@ -177,11 +172,11 @@ func create_steam_lobby_list(lobbies: Array) -> void:
 Once you have done all that, all of the logic for choosing a network and connecting to a lobby is complete!<br>
 
 > **NOTE:** A tip for testing multiplayer in Godot is going to `Debug > Customize run instances`, enabling `Enable Multiple Instances` and typing the number of instances you want to create. This will allow you to test connecting clients together using Enet.<br> 
-> Unfortunately, due to how Steam works, you can't test Steam networking on the same device, but the functionality is identical across both of them, so generally if it works for Enet, it will probably work for Steam too.
+> Unfortunately, due to how Steam works, you can't test Steam networking on the same device, but the functionality is nearly identical across both of them, so generally if it works for Enet, it will probably work for Steam too.
 
 ## Lobby Info and Disconnecting
 
-Now that you have successfully connected to a server, the only problem is that you cant... see that you have connected... or disconnect...<br>
+Now that you have successfully connected to a server, the only problem is that you cant really see that you have connected... or disconnect...<br>
 
 This is where having a lobby info tab comes in handy.
 
@@ -216,13 +211,10 @@ Next, to show the client's network id, we just need to call `multiplayer.get_uni
 network_id.text = "Network ID: %s" % multiplayer.get_unique_id()
 ```
 
-To show the lobby id, we need to check whether the client is using Steam or Enet, so we can access the right variable.
+To show the lobby id, we can just use the `connector` property from NetworkType, since it will contain whatever data is needed to connect to the server.
 
 ```gd
-if Network.active_network_type == Network.MultiplayerNetworkType.ENET:
-		lobby_id.text = "Lobby ID: %s" % Network.ip_address
-	else:
-		lobby_id.text = "Lobby ID: %s" % Network.steam_lobby_id
+lobby_id.text = "Lobby ID: %s" % Network.active_network.connector
 ```
 
 And finally, to show all of the connected players, we just need to loop through `Network.connected_players` to get their network ids and usernames.
@@ -237,10 +229,7 @@ And all together:
 ```gd
 func _update_lobby_info(_opt_peer_id: int = 0, _opt_player_info: Dictionary = {}) -> void:
 	network_id.text = "Network ID: %s" % multiplayer.get_unique_id()
-	if Network.active_network_type == Network.MultiplayerNetworkType.ENET:
-		lobby_id.text = "Lobby ID: %s" % Network.ip_address
-	else:
-		lobby_id.text = "Lobby ID: %s" % Network.steam_lobby_id
+	lobby_id.text = "Lobby ID: %s" % Network.active_network.connector
 	connected_players.text = "Connected players:"
 	for player in Network.connected_players:
 		connected_players.text += "\n%s : %s" % [player, Network.connected_players[player].name]
